@@ -80,6 +80,62 @@
     font-size: 18px;
     min-height: 24px;
   }
+   /* Celebration Popup */
+  #celebrationOverlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    /* background: rgba(0, 0, 0, 0.8); */
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  #celebrationPopup {
+    background: #001f3f;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+    border: 4px solid #FFD200;
+    animation: popupBounce 0.8s ease-out;
+    max-width: 90%;
+  }
+
+  #celebrationPopup h1 {
+    font-size: 48px;
+    color: #FFD200;
+    margin: 0;
+    text-shadow: 0 0 20px #FFD200;
+    animation: glow 1.5s infinite alternate;
+  }
+
+  #celebrationPopup p {
+    color: white;
+    font-size: 24px;
+    margin: 20px 0 0;
+  }
+
+  @keyframes popupBounce {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.1); }
+    70% { transform: scale(0.95); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 20px #FFD200; }
+    to { text-shadow: 0 0 40px #FFD200, 0 0 60px #FFD200; }
+  }
+
+  /* Confetti Canvas */
+  #confettiCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
 </style>
 </head>
 <body>
@@ -99,6 +155,16 @@
     
     <div id="message"></div>
   </div>
+
+  <!-- Celebration Overlay -->
+  <div id="celebrationOverlay">
+    <!-- <div id="celebrationPopup">
+      <h1>METAMETA!</h1>
+      <p>Umefanikiwa kupata ofa yako!</p>
+    </div> -->
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
 
 <script>
   // REPLACE THIS WITH YOUR ACTUAL GOOGLE APPS SCRIPT WEB APP URL
@@ -163,6 +229,10 @@
       if (data.result === 'success') {
         message.textContent = 'Umefanikiwa! Maelezo yako yamepokolewa.';
         message.style.color = 'green';
+
+        // Trigger explosive celebration
+        triggerCelebration();
+
         form.reset();
       } else {
         message.textContent = 'Tatizo: ' + (data.error || 'Imeshindwa kurekodi');
@@ -178,6 +248,90 @@
       button.textContent = 'Thibitisha';
     }
   });
+
+  function triggerCelebration() {
+    const overlay = document.getElementById('celebrationOverlay');
+    overlay.style.display = 'flex';
+
+    // Launch confetti explosion
+    launchConfetti();
+
+    // Auto close after 4 seconds
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      stopConfetti();
+    }, 4000);
+
+    // Click anywhere to close early
+    overlay.onclick = () => {
+      overlay.style.display = 'none';
+      stopConfetti();
+    };
+  }
+
+  function launchConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const colors = ['#FFD200', '#FF6B00', '#FFFFFF', '#FF0000', '#00FF00'];
+
+    for (let i = 0; i < 300; i++) {
+      particles.push({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        radius: Math.random() * 6 + 2,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        velocity: {
+          x: (Math.random() - 0.5) * 12,
+          y: (Math.random() - 0.5) * 12 - 10 // Upward burst
+        },
+        gravity: 0.3,
+        friction: 0.98,
+        rotation: Math.random() * 360,
+        rotationSpeed: Math.random() * 20 - 10
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, i) => {
+        p.velocity.y += p.gravity;
+        p.velocity.x *= p.friction;
+        p.velocity.y *= p.friction;
+        p.x += p.velocity.x;
+        p.y += p.velocity.y;
+        p.rotation += p.rotationSpeed;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.radius, -p.radius, p.radius * 2, p.radius * 2);
+        ctx.restore();
+
+        // Remove faded particles
+        if (p.y > canvas.height || p.radius < 0.5) {
+          particles.splice(i, 1);
+        }
+      });
+
+      if (particles.length > 0) {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    animate();
+  }
+
+  function stopConfetti() {
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
 </script>
 </body>
 </html>
