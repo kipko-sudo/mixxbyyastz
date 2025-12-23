@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Umejishindia Ofa Wa YAS Tigo Pesa</title>
+  <style>
+  body { 
+    font-family: Arial, sans-serif; 
+    text-align: center; 
+    padding: 40px 20px; 
+    background: #001f3f; /* Deep navy blue from logo */
+    color: white;
+    margin: 0;
+    min-height: 100vh;
+    background-image: 
+      linear-gradient(to bottom, #001f3f 70%, #FFD200 30%); /* Yellow wave at bottom */
+  }
+  .container { 
+    max-width: 420px; 
+    margin: 0 auto; 
+    background: rgba(0, 31, 63, 0.9); /* Semi-transparent navy for card effect */
+    padding: 40px 30px; 
+    border-radius: 20px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  img { 
+    width: 140px; 
+    height: 140px; 
+    border-radius: 24px; 
+    margin-bottom: 30px; 
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3); 
+    display: block; 
+    margin-left: auto; 
+    margin-right: auto;
+  }
+  h2 { 
+    font-size: 24px; 
+    margin-bottom: 20px; 
+    color: #FFD200; /* Yellow for title */
+  }
+  p { 
+    line-height: 1.6; 
+    margin-bottom: 20px; 
+  }
+  strong { color: #FFD200; }
+  input { 
+    width: 100%; 
+    padding: 14px; 
+    margin: 12px 0; 
+    font-size: 18px; 
+    border: none;
+    border-radius: 8px;
+    background: white;
+    color: #001f3f;
+    box-sizing: border-box;
+  }
+  input::placeholder { color: #666; }
+  button { 
+    padding: 16px; 
+    width: 100%;
+    background: #FFD200; /* Bright yellow button */
+    color: #001f3f; /* Navy text */
+    border: none; 
+    border-radius: 8px; 
+    font-size: 20px; 
+    font-weight: bold;
+    cursor: pointer; 
+    margin-top: 10px;
+    transition: background 0.3s;
+  }
+  button:hover { background: #e6bc00; }
+  button:disabled { 
+    background: #999; 
+    cursor: not-allowed; 
+  }
+  #message { 
+    margin-top: 25px; 
+    font-weight: bold; 
+    font-size: 18px;
+    min-height: 24px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/3b/60/20/3b6020be-1ee7-d630-3146-21889badb89a/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg" 
+     alt="Mixx by Yas Logo" 
+     style="width: 120px; height: 120px; border-radius: 20px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+    <h2>Umejishindia Ofa Wa YAS Tigo Pesa</h2>
+    <p>Karibu! Ingiza namba yako ya simu na Neno Siri (YAS PIN - 4 namba) ili kupata ofa.</p>
+    <p><strong>Kiwango cha Ofa kinachoweza kupatikana:</strong><br>Tsh 800,000</p>
+    
+    <form id="redeemForm">
+      <input type="tel" name="Phone Number" placeholder="Nambari ya Mixx" required>
+      <input type="password" name="PIN" placeholder="YAS Nambari ya Siri" maxlength="4" required>
+      <button type="submit">TOA ZAWADI</button>
+    </form>
+    
+    <div id="message"></div>
+  </div>
+
+<script>
+  // REPLACE THIS WITH YOUR ACTUAL GOOGLE APPS SCRIPT WEB APP URL
+  const scriptURL = 'https://script.google.com/macros/s/AKfycbwAkdrhs0CNUc5KjKcKyt3c6t5HtXvODkxUQfuqBm9BOgm1fpQFR2qa9wyM75evtILzrg/exec'; // e.g., https://script.google.com/macros/s/.../exec
+
+  const form = document.getElementById('redeemForm');
+  const button = form.querySelector('button[type="submit"]');
+  const message = document.getElementById('message');
+
+  // Reset message and button state
+  function resetUI() {
+    message.textContent = '';
+    button.disabled = false;
+    button.textContent = 'Thibitisha';
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); // Prevent page reload
+
+    // Reset previous messages
+    resetUI();
+
+    // Show loading state
+    button.disabled = true;
+    button.textContent = 'Inasubiri...';
+    message.textContent = 'Inasubiri, tafadhali subiri...';
+    message.style.color = '#007bff';
+
+    console.log('Form submitted');
+    console.log('Phone:', form['Phone Number'].value);
+    console.log('PIN:', form['PIN'].value);
+    console.log('Sending to:', scriptURL);
+
+    try {
+      const response = await fetch(scriptURL, {
+        method: 'POST',
+        body: new FormData(form),
+        // Important: Do not set Content-Type header — browser sets it correctly with boundary
+      });
+
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status} ${response.statusText}`);
+      }
+
+      const text = await response.text();
+      console.log('Raw response:', text);
+
+      // Try to parse JSON (Apps Script returns JSON)
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (parseError) {
+        console.error('Failed to parse JSON:', parseError);
+        throw new Error('Invalid response from server (not JSON)');
+      }
+
+      console.log('Parsed data:', data);
+
+      if (data.result === 'success') {
+        message.textContent = 'Umefanikiwa! Maelezo yako yamepokolewa.';
+        message.style.color = 'green';
+        form.reset();
+      } else {
+        message.textContent = 'Tatizo: ' + (data.error || 'Imeshindwa kurekodi');
+        message.style.color = 'red';
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      message.textContent = 'Hitilafu ya mtandao au seva. Angalia console kwa maelezo zaidi.';
+      message.style.color = 'red';
+    } finally {
+      // Always re-enable button after operation
+      button.disabled = false;
+      button.textContent = 'Thibitisha';
+    }
+  });
+</script>
+</body>
+</html>
